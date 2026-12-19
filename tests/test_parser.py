@@ -107,6 +107,31 @@ class ParserTests(unittest.TestCase):
         with self.assertRaises(ConfigSyntaxError):
             parse_source("ports = [1, 2")
 
+
+    def test_identifier_with_digits_and_underscores(self) -> None:
+        """Accept identifiers with letters, digits, and inner underscores."""
+        result = parse_source("HTTP_PORT_2 = 8080")
+        self.assertEqual(result[0].name, "HTTP_PORT_2")
+
+    def test_comments_inside_nested_array(self) -> None:
+        """Ignore both comment forms between nested array elements."""
+        source = (
+            "values = [1, :: line comment\n"
+            "|# block comment\ncontinues #|\n2]"
+        )
+        result = parse_source(source)
+        self.assertEqual(result[0].value, ArrayValue((1, 2)))
+
+    def test_unclosed_multiline_comment_is_invalid(self) -> None:
+        """Reject a block comment without its closing delimiter."""
+        with self.assertRaises(ConfigSyntaxError):
+            parse_source("|# not closed\nport = 8080")
+
+    def test_string_value_is_not_supported(self) -> None:
+        """Reject strings because variant 18 only defines numbers and arrays."""
+        with self.assertRaises(ConfigSyntaxError):
+            parse_source('title = "not allowed"')
+
     def test_error_contains_location(self) -> None:
         """Include a source line and column in syntax diagnostics."""
         with self.assertRaisesRegex(
