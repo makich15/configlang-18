@@ -1,0 +1,23 @@
+start: _NL* statements?
+statements: statement (_NL+ statement)* _NL*
+
+?statement: constant_definition
+          | assignment
+
+constant_definition: "(" "def" NAME value ")"
+assignment: NAME "=" value
+
+?value: INT                         -> integer
+      | array
+      | constant_reference
+
+array: "[" _NL* value (_NL* "," _NL* value)* _NL* "]"
+constant_reference: "?" "(" NAME ")"
+
+NAME: /[a-zA-Z][_a-zA-Z0-9]*/
+INT: /[1-9][0-9]*/
+_NL: /\r?\n/
+
+%ignore /[ \t]+/
+%ignore /::[^\r\n]*/
+%ignore /\|#[\s\S]*?#\|/

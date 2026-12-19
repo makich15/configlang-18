@@ -1,0 +1,5 @@
+#!/usr/bin/env sh
+set -eu
+cd "$(dirname "$0")"
+python3 -m pip install -r requirements.txt
+PYTHONPATH="src" python3 -m unittest discover -s tests -v
